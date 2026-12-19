@@ -175,6 +175,24 @@
   @media (max-width: 1080px) {
     .main-grid { grid-template-columns: 1fr; }
   }
+  @media (max-width: 640px) {
+    body { padding: 0; }
+    .os-frame { border-radius: 0; border-left: none; border-right: none; border-top: none; }
+    .topbar { padding: 12px 14px; gap: 10px; }
+    .brand { font-size: 1.05rem; width: 100%; justify-content: space-between; }
+    .xp-pill { width: 100%; min-width: 0; }
+    .mode-switch { width: 100%; justify-content: space-between; }
+    .mode-btn { flex: 1; text-align: center; }
+    .sys-status { display: none; }
+    .main-grid { padding: 12px 14px; gap: 12px; }
+    .center-col { order: -1; }
+    .portrait-wrap { height: 150px; }
+    .action-gate { padding: 16px 14px; }
+    .mission-title { font-size: 1.2rem; }
+    .cta-row { grid-template-columns: 1fr; }
+    .proof-table th:first-child, .proof-table td:first-child { display: none; }
+    .proof-table { font-size: 0.74rem; }
+  }
 
   .card {
     background: var(--panel);
