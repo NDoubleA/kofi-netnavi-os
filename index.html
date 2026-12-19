@@ -878,7 +878,9 @@
     const btn = document.getElementById('jackInBtn');
     if (timerId) {
       clearInterval(timerId); timerId = null;
-      btn.textContent = '▶ RESUME (15:00)';
+      const m = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+      const s = String(secondsLeft % 60).padStart(2, '0');
+      btn.textContent = `▶ RESUME (${m}:${s})`;
       return;
     }
     disp.classList.add('active');
@@ -998,14 +1000,22 @@
     save();
   }
 
+  let activeChipKey = null;
   function openChip(key) {
+    activeChipKey = key;
     document.getElementById('modalTitle').textContent = CHIPS[key].title;
-    document.getElementById('modalBody').textContent = CHIPS[key].body;
+    const escaped = CHIPS[key].body
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const linked = escaped.replace(
+      /(https?:\/\/[^\s]+)/g,
+      '<a href="$1" target="_blank" rel="noopener" style="color:var(--cyan);text-decoration:underline;word-break:break-all;">$1 ↗</a>'
+    );
+    document.getElementById('modalBody').innerHTML = linked;
     document.getElementById('chipModal').classList.add('open');
   }
   function closeChip() { document.getElementById('chipModal').classList.remove('open'); }
   function copyModalBody() {
-    const txt = document.getElementById('modalBody').textContent;
+    const txt = activeChipKey ? CHIPS[activeChipKey].body : document.getElementById('modalBody').textContent;
     navigator.clipboard.writeText(txt).then(() => {
       const btn = document.getElementById('modalCopyBtn');
       btn.textContent = '✓ Copied!';
