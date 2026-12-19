@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KOFI.EXE">
+<meta name="theme-color" content="#070b12">
+<title>KOFI.EXE // NETNAVI OS</title>
+<style>
+  :root {
+    --bg: #070b12;
+    --panel: #0e1624;
+    --panel-2: #121d30;
+    --border: #1e324d;
+    --gold: #f4bc5c;
+    --gold-dim: rgba(244, 188, 92, 0.18);
+    --cyan: #38bdf8;
+    --cyan-dim: rgba(56, 189, 248, 0.15);
+    --green: #34d399;
+    --red: #f87171;
+    --text: #e2e8f0;
+    --muted: #8fa3bf;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: radial-gradient(circle at top center, #111d33 0%, var(--bg) 65%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 14px;
+  }
+
+  /* Kente-inspired outer frame */
+  .os-frame {
+    max-width: 1380px;
+    margin: 0 auto;
+    background: var(--bg);
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    box-shadow: 0 0 36px rgba(244, 188, 92, 0.12), inset 0 0 24px rgba(56, 189, 248, 0.06);
+    overflow: hidden;
+    position: relative;
+  }
+  .kente-strip {
+    height: 6px;
+    background: repeating-linear-gradient(
+      90deg,
+      #d4a946 0px, #d4a946 18px,
+      #0e1624 18px, #0e1624 22px,
+      #22c55e 22px, #22c55e 32px,
+      #0e1624 32px, #0e1624 36px,
+      #38bdf8 36px, #38bdf8 50px,
+      #0e1624 50px, #0e1624 54px
+    );
+    opacity: 0.85;
+  }
+
+  /* Top Bar */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 20px;
+    background: linear-gradient(180deg, #101a2c 0%, #0b1220 100%);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 1.25rem;
+    letter-spacing: 1px;
+  }
+  .brand span.gold { color: var(--gold); }
+  .brand-icon {
+    width: 30px; height: 30px;
+    border: 1.5px solid var(--gold);
+    border-radius: 6px;
+    display: grid; place-items: center;
+    color: var(--gold);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.85rem;
+    background: var(--gold-dim);
+  }
+
+  .xp-pill {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #0a101b;
+    border: 1px solid rgba(244, 188, 92, 0.45);
+    border-radius: 8px;
+    padding: 6px 14px;
+    min-width: 260px;
+  }
+  .lv-badge {
+    width: 34px; height: 34px;
+    border-radius: 6px;
+    background: var(--gold-dim);
+    border: 1.5px solid var(--gold);
+    color: var(--gold);
+    font-weight: 800;
+    font-size: 0.8rem;
+    display: grid; place-items: center;
+  }
+  .xp-info { flex: 1; }
+  .xp-top {
+    display: flex; justify-content: space-between;
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.6px;
+    margin-bottom: 4px;
+  }
+  .xp-bar {
+    height: 6px; background: #1a2840; border-radius: 99px; overflow: hidden;
+  }
+  .xp-fill {
+    height: 100%; background: linear-gradient(90deg, var(--gold), #fde08d);
+    transition: width 0.35s ease;
+  }
+
+  .mode-switch {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #0a101b;
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .mode-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.72rem;
+    transition: all 0.2s;
+  }
+  .mode-btn.active-sov {
+    background: var(--gold);
+    color: #090e17;
+  }
+  .mode-btn.active-low {
+    background: var(--cyan);
+    color: #090e17;
+  }
+
+  .sys-status {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-align: right;
+    line-height: 1.35;
+  }
+  .sys-status .online { color: var(--green); font-weight: 700; }
+
+  /* Main Grid */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 270px 1fr 320px;
+    gap: 16px;
+    padding: 16px 20px;
+  }
+  @media (max-width: 1080px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .card-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* Left Column: Portrait + Rank + Chips */
+  .left-col { display: flex; flex-direction: column; gap: 12px; }
+  .portrait-card {
+    padding: 0;
+    overflow: hidden;
+    border-color: rgba(56, 189, 248, 0.4);
+  }
+  .portrait-wrap {
+    background: #0a1220;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    height: 220px;
+  }
+  .portrait-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+  .portrait-footer {
+    background: #0b1424;
+    border-top: 1px solid var(--border);
+    padding: 8px 12px;
+    text-align: center;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    color: var(--gold);
+  }
+
+  .rank-bar-wrap { margin-top: 6px; }
+  .rank-bar {
+    height: 8px; background: #162338; border-radius: 99px; overflow: hidden; margin: 6px 0;
+  }
+  .rank-fill {
+    height: 100%; background: linear-gradient(90deg, var(--gold), var(--cyan));
+    transition: width 0.35s ease;
+  }
+  .rank-scale {
+    display: flex; justify-content: space-between;
+    font-size: 0.68rem; color: var(--muted); font-family: monospace;
+  }
+
+  .chips-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+  .chip-btn {
+    background: #0a1220;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 8px 4px;
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.62rem;
+    font-weight: 700;
+    text-align: center;
+    transition: all 0.18s;
+  }
+  .chip-btn:hover {
+    border-color: var(--gold);
+    background: var(--gold-dim);
+    transform: translateY(-2px);
+  }
+  .chip-icon { font-size: 1rem; }
+
+  /* Center Column: Action Gate + Proof Log */
+  .center-col { display: flex; flex-direction: column; gap: 14px; }
+  .action-gate {
+    background: radial-gradient(circle at top center, rgba(244, 188, 92, 0.12), var(--panel) 65%);
+    border: 1.5px solid var(--gold);
+    border-radius: 12px;
+    padding: 20px 22px;
+    text-align: center;
+    box-shadow: 0 0 28px rgba(244, 188, 92, 0.08);
+  }
+  .mission-pill {
+    display: inline-block;
+    background: var(--cyan-dim);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: var(--cyan);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 99px;
+    margin-bottom: 12px;
+  }
+  .mission-title {
+    font-size: 1.55rem;
+    font-weight: 800;
+    line-height: 1.25;
+    margin-bottom: 8px;
+    color: #ffffff;
+  }
+  .mission-meta {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .mission-meta span.gold { color: var(--gold); font-weight: 700; }
+
+  .mission-selector {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .ms-btn {
+    background: #0a1220;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .ms-btn.active {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    background: var(--cyan-dim);
+  }
+
+  .proof-input-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .proof-input {
+    flex: 1;
+    background: #080f1a;
+    border: 1px solid rgba(56, 189, 248, 0.5);
+    border-radius: 8px;
+    padding: 11px 14px;
+    color: #ffffff;
+    font-size: 0.88rem;
+    outline: none;
+  }
+  .proof-input:focus { border-color: var(--gold); }
+
+  .cta-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .btn-gold {
+    background: linear-gradient(180deg, #f8cb73 0%, #dca13a 100%);
+    color: #090e17;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-weight: 800;
+    font-size: 0.86rem;
+    letter-spacing: 0.6px;
+    cursor: pointer;
+    transition: transform 0.15s, filter 0.15s;
+  }
+  .btn-gold:hover { filter: brightness(1.06); transform: translateY(-1px); }
+  .btn-cyan {
+    background: rgba(56, 189, 248, 0.16);
+    color: var(--cyan);
+    border: 1px solid var(--cyan);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-weight: 800;
+    font-size: 0.86rem;
+    letter-spacing: 0.6px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-cyan:hover { background: rgba(56, 189, 248, 0.28); }
+
+  .timer-display {
+    margin-top: 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--gold);
+    display: none;
+  }
+  .timer-display.active { display: block; }
+
+  /* Proof Log */
+  .proof-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.78rem;
+  }
+  .proof-table th {
+    text-align: left;
+    color: var(--muted);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .proof-table td {
+    padding: 7px 8px;
+    border-bottom: 1px solid rgba(30, 50, 77, 0.5);
+  }
+  .proof-table td.xp { color: var(--gold); font-weight: 800; text-align: right; white-space: nowrap; }
+  .proof-table td.ev { color: var(--cyan); word-break: break-word; }
+
+  /* Right Column: 4 Real-Rhythm Trackers */
+  .right-col { display: flex; flex-direction: column; gap: 10px; }
+  .tracker-card {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 11px 13px;
+  }
+  .tracker-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+  .tracker-head .tag {
+    font-size: 0.64rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .mini-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.76rem;
+    margin-bottom: 3px;
+  }
+  .mini-bar {
+    height: 6px;
+    background: #0a1220;
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+  .mini-fill-gold { height: 100%; background: var(--gold); transition: width 0.3s; }
+  .mini-fill-cyan { height: 100%; background: var(--cyan); transition: width 0.3s; }
+  .mini-fill-red { height: 100%; background: var(--red); transition: width 0.3s; }
+
+  .inline-update {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .inline-update input {
+    width: 100%;
+    background: #080f1a;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 5px 8px;
+    color: #fff;
+    font-size: 0.74rem;
+  }
+  .inline-update button {
+    background: var(--gold-dim);
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    border-radius: 5px;
+    padding: 5px 9px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .milestones {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    font-size: 0.74rem;
+  }
+  .milestones label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    background: #0a1220;
+    padding: 5px 7px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+  }
+  .milestones input[type="checkbox"] { accent-color: var(--gold); }
+
+  /* Modal for Battle Chips */
+  .modal-bg {
+    position: fixed; inset: 0;
+    background: rgba(4, 7, 13, 0.82);
+    display: none;
+    place-items: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .modal-bg.open { display: grid; }
+  .modal {
+    background: var(--panel);
+    border: 1.5px solid var(--gold);
+    border-radius: 12px;
+    max-width: 560px;
+    width: 100%;
+    padding: 18px 20px;
+    box-shadow: 0 0 40px rgba(244, 188, 92, 0.2);
+  }
+  .modal-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+  }
+  .modal-head h3 { color: var(--gold); font-size: 1rem; letter-spacing: 0.5px; }
+  .modal-close {
+    background: transparent; border: none; color: var(--muted);
+    font-size: 1.2rem; cursor: pointer;
+  }
+  .modal-body {
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--text);
+    white-space: pre-wrap;
+  }
+  .modal-body a { color: var(--cyan); }
+</style>
+</head>
+<body>
+
+<div class="os-frame">
+  <div class="kente-strip"></div>
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-icon">&gt;_</div>
+      <div><span class="gold">KOFI.EXE</span> // NETNAVI OS</div>
+    </div>
+
+    <div class="xp-pill">
+      <div class="lv-badge" id="lvBadge">LV 01</div>
+      <div class="xp-info">
+        <div class="xp-top">
+          <span id="rankTitle" style="color:var(--gold)">INITIATE</span>
+          <span id="xpText">650 / 1,000 XP</span>
+        </div>
+        <div class="xp-bar"><div class="xp-fill" id="xpFill" style="width:65%"></div></div>
+      </div>
+    </div>
+
+    <div class="mode-switch">
+      <button class="mode-btn active-sov" id="btnSov" onclick="setMode('sovereign')">SOVEREIGN MODE</button>
+      <button class="mode-btn" id="btnLow" onclick="setMode('lowmana')">LOW-MANA</button>
+    </div>
+
+    <div class="sys-status">
+      <div>SYS_STATUS: <span class="online">ONLINE</span></div>
+      <div>REGION: LONDON_UK</div>
+    </div>
+  </div>
+
+  <!-- MAIN 3-COLUMN GRID -->
+  <div class="main-grid">
+
+    <!-- LEFT COLUMN -->
+    <div class="left-col">
+      <div class="card portrait-card">
+        <div class="portrait-wrap">
+          <img src="assets/kofi_portrait.png" alt="KOFI.EXE Sovereign NetNavi">
+        </div>
+        <div class="portrait-footer">KOFI.EXE // SOVEREIGN NETNAVI</div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">
+          <span>RANK TRACK: LV 1 → LV 100</span>
+          <span id="volleysCount" style="color:var(--gold)">3 PROOFS</span>
+        </div>
+        <div class="rank-bar-wrap">
+          <div class="rank-bar"><div class="rank-fill" id="rankFill" style="width:6%"></div></div>
+          <div class="rank-scale"><span>LV 1</span><span>LV 20</span><span>LV 60</span><span>LV 100</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">
+          <span>TACTICAL BATTLE CHIPS</span>
+          <span style="color:var(--muted);font-size:0.62rem;">5 EQUIPPED</span>
+        </div>
+        <div class="chips-grid">
+          <button class="chip-btn" onclick="openChip('app')"><span class="chip-icon">💼</span>Job App</button>
+          <button class="chip-btn" onclick="openChip('dm')"><span class="chip-icon">💬</span>Recruiter DM</button>
+          <button class="chip-btn" onclick="openChip('interview')"><span class="chip-icon">🏰</span>Interview</button>
+          <button class="chip-btn" onclick="openChip('negotiation')"><span class="chip-icon">🤝</span>HYT Call</button>
+          <button class="chip-btn" onclick="openChip('recovery')"><span class="chip-icon">⚡</span>Recovery</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CENTER COLUMN -->
+    <div class="center-col">
+      <div class="action-gate">
+        <div class="mission-pill" id="missionPill">CURRENT MISSION // 15 MIN</div>
+        <div class="mission-title" id="missionTitle">Apply to 1 London Cloud/AppSec Role — attach CV &amp; log proof</div>
+        <div class="mission-meta" id="missionMeta">
+          TARGET: LONDON CLOUD &amp; APPSEC &nbsp;//&nbsp; REWARD: <span class="gold">+250 XP</span> &nbsp;//&nbsp; TIME: 15:00
+        </div>
+
+        <div class="mission-selector">
+          <button class="ms-btn active" onclick="selectMission('app', this)">Job App (+250 XP)</button>
+          <button class="ms-btn" onclick="selectMission('dm', this)">Recruiter DM (+100 XP)</button>
+          <button class="ms-btn" onclick="selectMission('lab', this)">GitHub Lab (+200 XP)</button>
+          <button class="ms-btn" onclick="selectMission('gym', this)">Gravity Chamber (+100 XP)</button>
+          <button class="ms-btn" onclick="selectMission('custom', this)">+ Custom (+100 XP)</button>
+        </div>
+
+        <div id="customMissionRow" style="display:none;margin-bottom:10px;">
+          <input type="text" class="proof-input" id="customMissionInput" placeholder="Type your custom 15-min mission (e.g. Marvin Call Debrief)..." oninput="updateCustomTitle()">
+        </div>
+
+        <div id="nextStepBar" style="margin-bottom:12px;font-size:0.78rem;color:var(--cyan);background:#080f1a;border:1px dashed rgba(56,189,248,0.35);border-radius:7px;padding:7px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <span id="nextStepText"></span>
+          <button id="copyScriptBtn" onclick="copyMissionScript()" style="display:none;background:var(--gold-dim);border:1px solid var(--gold);color:var(--gold);border-radius:5px;padding:4px 9px;font-size:0.7rem;font-weight:700;cursor:pointer;white-space:nowrap;">📋 Copy Script</button>
+        </div>
+
+        <div class="proof-input-row">
+          <input type="text" class="proof-input" id="proofInput" placeholder="Paste proof URL or note (e.g. Applied LSEG AppSec) to earn XP...">
+        </div>
+
+        <div class="cta-row">
+          <button class="btn-gold" id="jackInBtn" onclick="toggleTimer()">▶ JACK IN — START 15-MIN ACTION</button>
+          <button class="btn-cyan" onclick="logProof()">✓ LOG VERIFIED PROOF &amp; CLAIM XP</button>
+        </div>
+
+        <div class="timer-display" id="timerDisplay">15:00 REMAINING — STAY LOCKED IN</div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">
+          <span>PROOF LOG (CUMULATIVE VERIFIED EVIDENCE)</span>
+          <button onclick="undoLastLog()" style="background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:5px;padding:2px 8px;font-size:0.65rem;font-weight:700;cursor:pointer;">↩ Undo Last</button>
+        </div>
+        <table class="proof-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Action</th>
+              <th>Verified Evidence</th>
+              <th style="text-align:right">+XP</th>
+            </tr>
+          </thead>
+          <tbody id="proofBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="right-col">
+      <div class="card-label" style="margin-bottom:2px;">4 REAL-RHYTHM TRACKERS</div>
+
+      <!-- 1. Career -->
+      <div class="tracker-card">
+        <div class="tracker-head"><span>💼 CAREER</span><span class="tag">DAILY</span></div>
+        <div class="mini-row"><span>Applications</span><span id="appsStat">2 / 3</span></div>
+        <div class="mini-bar"><div class="mini-fill-gold" id="appsBar" style="width:66%"></div></div>
+        <div class="mini-row"><span>Recruiter DMs</span><span id="dmsStat">0 / 3</span></div>
+        <div class="mini-bar"><div class="mini-fill-cyan" id="dmsBar" style="width:0%"></div></div>
+        <div class="mini-row"><span>Security Labs</span><span id="labsStat">1 / 1</span></div>
+        <div class="mini-bar" style="margin-bottom:0;"><div class="mini-fill-gold" id="labsBar" style="width:100%"></div></div>
+      </div>
+
+      <!-- 2. Debt Debuff -->
+      <div class="tracker-card">
+        <div class="tracker-head"><span>🛡️ DEBT DEBUFF</span><span class="tag">WEEKLY</span></div>
+        <div class="mini-row"><span>£6,200 → £0</span><span id="debtRemaining" style="color:var(--red);font-weight:700;">£6,200 left</span></div>
+        <div class="mini-bar"><div class="mini-fill-red" id="debtBar" style="width:100%"></div></div>
+        <div class="inline-update">
+          <input type="number" id="debtPayInput" placeholder="Payment (£)">
+          <button onclick="payDebt()">- Pay Debt</button>
+        </div>
+      </div>
+
+      <!-- 3. Mana Engine (UK ISA) -->
+      <div class="tracker-card">
+        <div class="tracker-head"><span>⚡ MANA ENGINE — UK ISA</span><span class="tag">MONTHLY</span></div>
+        <div class="mini-row"><span id="isaBalance">£0 / £345,000</span><span id="isaRegen" style="color:var(--gold);font-weight:700;">+£0/mo (4%)</span></div>
+        <div class="mini-bar"><div class="mini-fill-cyan" id="isaBar" style="width:0%"></div></div>
+        <div class="inline-update">
+          <input type="number" id="isaAddInput" placeholder="Add ISA (£)">
+          <button onclick="addIsa()">+ Stack ISA</button>
+        </div>
+      </div>
+
+      <!-- 4. HYT Equity Side Boss -->
+      <div class="tracker-card">
+        <div class="tracker-head"><span>⚖️ HYT EQUITY — SIDE BOSS</span><span class="tag">MILESTONES</span></div>
+        <div class="milestones">
+          <label><input type="checkbox" id="msInc" onchange="saveMilestones()"> Incorporate</label>
+          <label><input type="checkbox" id="msBank" onchange="saveMilestones()"> UK Bank</label>
+          <label><input type="checkbox" id="msSha" onchange="saveMilestones()"> 30% SHA</label>
+          <label><input type="checkbox" id="msSh01" onchange="saveMilestones()"> IP + SH01</label>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <div class="kente-strip"></div>
+</div>
+
+<!-- BATTLE CHIP MODAL -->
+<div class="modal-bg" id="chipModal" onclick="if(event.target===this) closeChip()">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle">BATTLE CHIP</h3>
+      <button class="modal-close" onclick="closeChip()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+  const MISSIONS = {
+    app: {
+      title: "Apply to 1 London Cloud/AppSec Role — attach CV & log proof",
+      lowTitle: "Open 1 London AppSec listing & submit CV (Low-Mana)",
+      target: "LONDON CLOUD & APPSEC",
+      xp: 250,
+      nextStepHtml: `NEXT STEP: <a href="https://www.linkedin.com/jobs/view/4494728144/" target="_blank" style="color:var(--gold);font-weight:700;">LSEG AppSec ↗</a> &nbsp;|&nbsp; <a href="https://uk.indeed.com/viewjob?jk=7ac0aad5fc5c02b6&from=shareddesktop_copy" target="_blank" style="color:var(--gold);font-weight:700;">UKHSA Cyber ↗</a> &nbsp;|&nbsp; <a href="https://jobs.smartrecruiters.com/Experian/744000167255199-junior-information-security-officer" target="_blank" style="color:var(--gold);font-weight:700;">Experian ISO ↗</a>`
+    },
+    dm: {
+      title: "Send 1 Direct LinkedIn DM to a Hiring Manager or Recruiter",
+      lowTitle: "Send 1 short 3-line LinkedIn DM (Low-Mana)",
+      target: "BYPASS ATS BLACK HOLE",
+      xp: 100,
+      nextStepHtml: `NEXT STEP: <a href="https://www.linkedin.com/messaging/" target="_blank" style="color:var(--gold);font-weight:700;">Open LinkedIn Messages ↗</a> &nbsp;•&nbsp; Click <strong>Recruiter DM</strong> Battle Chip for your 3-line script`
+    },
+    lab: {
+      title: "Push 1 Verified Security Lab Commit to GitHub (security-labs)",
+      lowTitle: "Write 10 lines of README or Sigma rule (Low-Mana)",
+      target: "PUBLIC PROOF PORTFOLIO",
+      xp: 200,
+      nextStepHtml: `NEXT STEP: <a href="https://github.com/NDoubleA/security-labs" target="_blank" style="color:var(--gold);font-weight:700;">Open NDoubleA/security-labs ↗</a> &nbsp;•&nbsp; Add Lab 2 (Azure Terraform + Checkov) or Sigma rule`
+    },
+    gym: {
+      title: "Complete Gravity Chamber Workout (Strength / Conditioning)",
+      lowTitle: "10-Minute Walk or Stretch Protocol (Low-Mana)",
+      target: "BODY STAT CONDITIONING",
+      xp: 100,
+      nextStepHtml: `NEXT STEP: Put phone on Do Not Disturb, hit 15+ mins of movement, log proof when done.`
+    },
+    custom: {
+      title: "Custom 15-Min Mission — Type your objective below",
+      lowTitle: "Custom Low-Mana Mission — Type your objective below",
+      target: "CUSTOM EXECUTION",
+      xp: 100,
+      nextStepHtml: `NEXT STEP: Define 1 clear physical finish line above, hit JACK IN, and log proof.`
+    }
+  };
+
+  const CHIPS = {
+    app: {
+      title: "💼 BATTLE CHIP: JOB APP VOLLEY (LIVE LINKS)",
+      body: `1. LSEG — Application Security Engineer:\nhttps://www.linkedin.com/jobs/view/4494728144/\n\n2. UK Health Security Agency — Cyber Security Assurance:\nhttps://uk.indeed.com/viewjob?jk=7ac0aad5fc5c02b6&from=shareddesktop_copy\n\n3. Experian — Junior Information Security Officer:\nhttps://jobs.smartrecruiters.com/Experian/744000167255199-junior-information-security-officer\n\nCV: ~/Desktop/Nigel_Master_Pack/Nigel_Amoah_DevSecOps_CV.pdf\nGitHub: https://github.com/NDoubleA/security-labs`
+    },
+    dm: {
+      title: "💬 BATTLE CHIP: 3-SENTENCE RECRUITER DM",
+      body: `Hi [Name] — I just applied for the [Role] position at [Company]. I'm a London-based security-focused engineer (CySA+, Security+, AZ-900, SC Eligible) who built and secured a production multi-tenant SaaS platform with 56 PostgreSQL RLS migrations and GitHub Actions DevSecOps gates (Semgrep/Trivy/Gitleaks). Would love to connect if you're reviewing candidates for the team.`
+    },
+    interview: {
+      title: "🏰 BATTLE CHIP: LEGO CASTLE INTERVIEW PITCH",
+      body: `• PostgreSQL RLS (56 Migrations): Not just a front gate — every room in the castle is locked to the user's JWT user_id at the DB layer, preventing IDOR & cross-tenant leaks.\n\n• DevSecOps CI/CD: Every brick is scanned before merge — Gitleaks (master keys/secrets), Semgrep (SAST code flaws), Trivy (recalled dependencies/CVEs).\n\n• SOC / Sigma (security-labs): Windows Event Logs = CCTV; Sigma rules = alarms for T1110.003 Password Spraying & T1059.001 Suspicious PowerShell.`
+    },
+    negotiation: {
+      title: "🤝 BATTLE CHIP: FOUNDER NEGOTIATION SPELLBOOK",
+      body: `• Passive Shield: Let them talk first. Agree to NOTHING live.\n\n• Spell 1 (Broken Cap Table): "Any serious UK SEIS/EIS investor seeing the solo CTO who built the platform on 10% and £0 pay walks away immediately."\n\n• Spell 2 (Replacement Math): "If taking a wage cuts equity, I keep 30% for V1, take £0 wage, and step back — hire a 3rd-party UK dev for £65k–£80k/yr."\n\n• Counter-Spell (Tool Overhead): "Tool subs are startup overhead, not a £50k build fee — send receipts if we part ways."\n\n• Finisher: Keep everything in writing & send the 1-page Counter-Proposal.`
+    },
+    recovery: {
+      title: "⚡ BATTLE CHIP: LOW-MANA RECOVERY PROTOCOL",
+      body: `1. Switch top bar to LOW-MANA MODE.\n2. Zero guilt — your cumulative XP never resets.\n3. Do ONE 15-minute physical action (submit 1 app OR send 1 DM OR 10-min walk).\n4. Log 1 line of proof and shut down cleanly.`
+    }
+  };
+
+  const DEFAULT_STATE = {
+    xp: 700,
+    mode: 'sovereign',
+    mission: 'app',
+    apps: 2,
+    dms: 0,
+    labs: 1,
+    debt: 6200,
+    isa: 0,
+    milestones: { inc: false, bank: false, sha: false, sh01: false },
+    logs: [
+      { date: "18 DEC 2026", action: "Job App — Checkout.com", evidence: "Applied AppSec Specialist (London)", xp: 250 },
+      { date: "18 DEC 2026", action: "Job App — Merton Council", evidence: "Applied Cyber Security Analyst (Ref 3583)", xp: 250 },
+      { date: "18 DEC 2026", action: "GitHub Security Lab", evidence: "Published github.com/NDoubleA/security-labs", xp: 200 }
+    ]
+  };
+
+  let state = JSON.parse(localStorage.getItem('kofi_netnavi_v1') || 'null') || DEFAULT_STATE;
+  let timerId = null;
+  let secondsLeft = 900;
+
+  function save() {
+    localStorage.setItem('kofi_netnavi_v1', JSON.stringify(state));
+    render();
+  }
+
+  function render() {
+    const level = Math.floor(state.xp / 1000) + 1;
+    const xpInLevel = state.xp % 1000;
+    document.getElementById('lvBadge').textContent = `LV ${String(level).padStart(2, '0')}`;
+    document.getElementById('xpText').textContent = `${xpInLevel.toLocaleString()} / 1,000 XP`;
+    document.getElementById('xpFill').style.width = `${(xpInLevel / 1000) * 100}%`;
+    document.getElementById('rankFill').style.width = `${Math.min(100, level)}%`;
+    document.getElementById('volleysCount').textContent = `${state.logs.length} PROOFS`;
+
+    const ranks = ["INITIATE", "OPERATOR", "SENTINEL", "ARCHITECT", "SOVEREIGN"];
+    document.getElementById('rankTitle').textContent = ranks[Math.min(ranks.length - 1, Math.floor((level - 1) / 5))];
+
+    // Mode buttons
+    document.getElementById('btnSov').className = 'mode-btn' + (state.mode === 'sovereign' ? ' active-sov' : '');
+    document.getElementById('btnLow').className = 'mode-btn' + (state.mode === 'lowmana' ? ' active-low' : '');
+
+    // Current Mission
+    const m = MISSIONS[state.mission] || MISSIONS.app;
+    const customRow = document.getElementById('customMissionRow');
+    customRow.style.display = state.mission === 'custom' ? 'block' : 'none';
+    const customText = (document.getElementById('customMissionInput').value || '').trim();
+    const displayTitle = (state.mission === 'custom' && customText)
+      ? customText
+      : (state.mode === 'lowmana' ? m.lowTitle : m.title);
+    document.getElementById('missionTitle').textContent = displayTitle;
+    document.getElementById('missionMeta').innerHTML = `TARGET: ${m.target} &nbsp;//&nbsp; REWARD: <span class="gold">+${m.xp} XP</span> &nbsp;//&nbsp; TIME: 15:00`;
+    document.getElementById('nextStepText').innerHTML = m.nextStepHtml;
+    const copyBtn = document.getElementById('copyScriptBtn');
+    if (state.mission === 'app' || state.mission === 'dm') {
+      copyBtn.style.display = 'inline-block';
+      copyBtn.textContent = state.mission === 'app' ? '📋 Copy Work Exp' : '📋 Copy 3-Line DM';
+    } else {
+      copyBtn.style.display = 'none';
+    }
+    // Sync active mission pill highlight
+    const pillKeys = ['app', 'dm', 'lab', 'gym', 'custom'];
+    document.querySelectorAll('.ms-btn').forEach((b, idx) => {
+      b.classList.toggle('active', pillKeys[idx] === state.mission);
+    });
+
+    // Career
+    const appTarget = state.mode === 'lowmana' ? 1 : 3;
+    const dmTarget = state.mode === 'lowmana' ? 1 : 3;
+    document.getElementById('appsStat').textContent = `${state.apps} / ${appTarget}`;
+    document.getElementById('appsBar').style.width = `${Math.min(100, (state.apps / appTarget) * 100)}%`;
+    document.getElementById('dmsStat').textContent = `${state.dms} / ${dmTarget}`;
+    document.getElementById('dmsBar').style.width = `${Math.min(100, (state.dms / dmTarget) * 100)}%`;
+    document.getElementById('labsStat').textContent = `${state.labs} / 1`;
+    document.getElementById('labsBar').style.width = `${Math.min(100, state.labs * 100)}%`;
+
+    // Debt
+    document.getElementById('debtRemaining').textContent = `£${state.debt.toLocaleString()} left`;
+    document.getElementById('debtBar').style.width = `${Math.max(0, Math.min(100, (state.debt / 6200) * 100))}%`;
+
+    // ISA
+    const regen = Math.round((state.isa * 0.04) / 12);
+    document.getElementById('isaBalance').textContent = `£${state.isa.toLocaleString()} / £345,000`;
+    document.getElementById('isaRegen').textContent = `+£${regen.toLocaleString()}/mo (4%)`;
+    document.getElementById('isaBar').style.width = `${Math.min(100, (state.isa / 345000) * 100)}%`;
+
+    // Milestones
+    document.getElementById('msInc').checked = state.milestones.inc;
+    document.getElementById('msBank').checked = state.milestones.bank;
+    document.getElementById('msSha').checked = state.milestones.sha;
+    document.getElementById('msSh01').checked = state.milestones.sh01;
+
+    // Proof Log
+    const tbody = document.getElementById('proofBody');
+    tbody.innerHTML = state.logs.slice(0, 8).map(l => `
+      <tr>
+        <td style="color:var(--muted);white-space:nowrap;">${l.date}</td>
+        <td><strong>${l.action}</strong></td>
+        <td class="ev">${l.evidence}</td>
+        <td class="xp">+${l.xp} XP</td>
+      </tr>
+    `).join('');
+  }
+
+  function setMode(m) {
+    state.mode = m;
+    save();
+  }
+
+  function selectMission(key, btn) {
+    state.mission = key;
+    document.querySelectorAll('.ms-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    save();
+  }
+
+  function toggleTimer() {
+    const disp = document.getElementById('timerDisplay');
+    const btn = document.getElementById('jackInBtn');
+    if (timerId) {
+      clearInterval(timerId);
+      timerId = null;
+      btn.textContent = '▶ RESUME 15-MIN ACTION';
+      return;
+    }
+    disp.classList.add('active');
+    btn.textContent = '⏸ PAUSE DUNGEON TIMER';
+    timerId = setInterval(() => {
+      secondsLeft--;
+      const m = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+      const s = String(secondsLeft % 60).padStart(2, '0');
+      disp.textContent = `${m}:${s} REMAINING — STAY LOCKED IN`;
+      if (secondsLeft <= 0) {
+        clearInterval(timerId);
+        timerId = null;
+        secondsLeft = 900;
+        disp.textContent = 'DUNGEON COMPLETE — LOG YOUR PROOF BELOW!';
+        btn.textContent = '▶ JACK IN — START 15-MIN ACTION';
+      }
+    }, 1000);
+  }
+
+  function copyMissionScript() {
+    const scripts = {
+      app: `As Lead Security and Full-Stack Engineer at Hire Your Tradesmen Ltd (2025 – Present), I designed and secured a production multi-tenant SaaS platform built with Next.js, TypeScript, PostgreSQL/Supabase, and Stripe Connect. I enforced database-layer authorization using PostgreSQL Row-Level Security (RLS) across 56 migrations to prevent IDOR and cross-tenant data exposure, alongside role-based access control (RBAC) and Stripe webhook signature verification. I also implemented automated CI/CD DevSecOps security gates in GitHub Actions using Semgrep (SAST), Trivy (vulnerability scanning), and Gitleaks (secrets detection).\n\nAlongside production engineering, I have built hands-on SOC and detection engineering projects (github.com/NDoubleA/security-labs), including Sigma detection rules and Windows Event Log investigations mapped to MITRE ATT&CK (T1110.003 Password Spraying, T1059.001 Suspicious PowerShell, Event ID 4624), as well as LogSense, a Python tool for automated log and email security triage.`,
+      dm: CHIPS.dm.body
+    };
+    const text = scripts[state.mission];
+    if (!text) return;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById('copyScriptBtn');
+      const prev = btn.textContent;
+      btn.textContent = '✓ Copied!';
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    });
+  }
+
+  function undoLastLog() {
+    if (!state.logs.length) return;
+    const removed = state.logs.shift();
+    state.xp = Math.max(0, state.xp - (removed.xp || 0));
+    if (removed.type === 'app' || removed.action.includes('Job App')) state.apps = Math.max(0, state.apps - 1);
+    if (removed.type === 'dm' || removed.action.includes('Recruiter DM')) state.dms = Math.max(0, state.dms - 1);
+    if (removed.type === 'lab' || removed.action.includes('Security Lab')) state.labs = Math.max(0, state.labs - 1);
+    save();
+  }
+
+  function updateCustomTitle() {
+    render();
+  }
+
+  function logProof() {
+    const input = document.getElementById('proofInput');
+    const ev = input.value.trim();
+    if (!ev) {
+      input.focus();
+      input.placeholder = "⚠ Proof required! Paste URL or short note first...";
+      return;
+    }
+    const m = MISSIONS[state.mission] || MISSIONS.app;
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
+    const customLabel = (document.getElementById('customMissionInput').value || '').trim() || 'Custom Mission';
+    const labels = { app: 'Job Application', dm: 'Recruiter DM', lab: 'GitHub Security Lab', gym: 'Gravity Chamber', custom: customLabel };
+    state.logs.unshift({ date: dateStr, action: labels[state.mission], evidence: ev, xp: m.xp, type: state.mission });
+    state.xp += m.xp;
+    const target = state.mode === 'lowmana' ? 1 : 3;
+    if (state.mission === 'app') {
+      state.apps++;
+      if (state.apps >= target) state.mission = 'dm';
+    } else if (state.mission === 'dm') {
+      state.dms++;
+      if (state.dms >= target) state.mission = 'lab';
+    } else if (state.mission === 'lab') {
+      state.labs++;
+    }
+    input.value = '';
+    if (timerId) { clearInterval(timerId); timerId = null; }
+    secondsLeft = 900;
+    document.getElementById('timerDisplay').classList.remove('active');
+    document.getElementById('jackInBtn').textContent = '▶ JACK IN — START 15-MIN ACTION';
+    save();
+  }
+
+  function payDebt() {
+    const val = parseFloat(document.getElementById('debtPayInput').value);
+    if (!val || val <= 0) return;
+    state.debt = Math.max(0, state.debt - val);
+    state.xp += 150;
+    const dateStr = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
+    state.logs.unshift({ date: dateStr, action: 'Debt Repayment', evidence: `Paid £${val.toLocaleString()} (Remaining: £${state.debt.toLocaleString()})`, xp: 150 });
+    document.getElementById('debtPayInput').value = '';
+    save();
+  }
+
+  function addIsa() {
+    const val = parseFloat(document.getElementById('isaAddInput').value);
+    if (!val || val <= 0) return;
+    state.isa += val;
+    state.xp += 150;
+    const dateStr = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
+    state.logs.unshift({ date: dateStr, action: 'UK S&S ISA Contribution', evidence: `Stacked +£${val.toLocaleString()} (Total: £${state.isa.toLocaleString()})`, xp: 150 });
+    document.getElementById('isaAddInput').value = '';
+    save();
+  }
+
+  function saveMilestones() {
+    state.milestones = {
+      inc: document.getElementById('msInc').checked,
+      bank: document.getElementById('msBank').checked,
+      sha: document.getElementById('msSha').checked,
+      sh01: document.getElementById('msSh01').checked
+    };
+    save();
+  }
+
+  function openChip(key) {
+    document.getElementById('modalTitle').textContent = CHIPS[key].title;
+    document.getElementById('modalBody').textContent = CHIPS[key].body;
+    document.getElementById('chipModal').classList.add('open');
+  }
+  function closeChip() {
+    document.getElementById('chipModal').classList.remove('open');
+  }
+
+  render();
+</script>
+</body>
+</html>
